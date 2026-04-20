@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model customers {
+  customerNumber         Int     @id
+  customerName           String  @db.VarChar(50)
+  contactLastName        String  @db.VarChar(50)
+  contactFirstName       String  @db.VarChar(50)
+  phone                  String  @db.VarChar(50)
+  addressLine1           String  @db.VarChar(50)
+  addressLine2           String? @db.VarChar(50)
+  city                   String  @db.VarChar(50)
+  state                  String? @db.VarChar(50)
+  postalCode             String? @db.VarChar(15)
+  country                String  @db.VarChar(50)
+  salesRepEmployeeNumber Int?
+  creditLimit            Float?
+}
+
+model employees {
+  employeeNumber Int    @id
+  lastName       String @db.VarChar(50)
+  firstName      String @db.VarChar(50)
+  extension      String @db.VarChar(10)
+  email          String @db.VarChar(100)
+  officeCode     String @db.VarChar(10)
+  reportsTo      Int?
+  jobTitle       String @db.VarChar(50)
+}
+
+model offices {
+  officeCode   String  @id @db.VarChar(10)
+  city         String  @db.VarChar(50)
+  phone        String  @db.VarChar(50)
+  addressLine1 String  @db.VarChar(50)
+  addressLine2 String? @db.VarChar(50)
+  state        String? @db.VarChar(50)
+  country      String  @db.VarChar(50)
+  postalCode   String  @db.VarChar(15)
+  territory    String  @db.VarChar(10)
+}
+
+model orderdetails {
+  orderNumber     Int
+  productCode     String @db.VarChar(15)
+  quantityOrdered Int
+  priceEach       Float
+  orderLineNumber Int    @db.SmallInt
+
+  @@id([orderNumber, productCode])
+}
+
+model orders {
+  orderNumber    Int       @id
+  orderDate      DateTime  @db.DateTime(0)
+  requiredDate   DateTime  @db.DateTime(0)
+  shippedDate    DateTime? @db.DateTime(0)
+  status         String    @db.VarChar(15)
+  comments       String?   @db.Text
+  customerNumber Int
+}
+
+model payments {
+  customerNumber Int
+  checkNumber    String   @db.VarChar(50)
+  paymentDate    DateTime @db.DateTime(0)
+  amount         Float
+
+  @@id([customerNumber, checkNumber])
+}
+
+model productlines {
+  productLine     String  @id @db.VarChar(50)
+  textDescription String? @db.VarChar(4000)
+  htmlDescription String? @db.MediumText
+  image           Bytes?  @db.MediumBlob
+}
+
+model products {
+  productCode        String @id @db.VarChar(15)
+  productName        String @db.VarChar(70)
+  productLine        String @db.VarChar(50)
+  productScale       String @db.VarChar(10)
+  productVendor      String @db.VarChar(50)
+  productDescription String @db.Text
+  quantityInStock    Int    @db.SmallInt
+  buyPrice           Float
+  MSRP               Float
+}
